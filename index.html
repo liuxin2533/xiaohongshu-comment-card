@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+  <title>期末评语卡 · 小红书制卡工具</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <div class="desktop-shell">
+    <div class="shell-bar" aria-label="视图切换">
+      <div class="shell-brand">
+        <span class="shell-dot" aria-hidden="true"></span>
+        <span>小红书移动端预览</span>
+      </div>
+      <div class="shell-actions">
+        <button type="button" class="shell-btn" data-size="375">375px</button>
+        <button type="button" class="shell-btn is-on" data-size="412">412px</button>
+        <button type="button" class="shell-btn" id="btn-reset-all" title="清空所有本地记录重新体验">重置体验</button>
+      </div>
+    </div>
+
+    <div class="app-frame" id="app-frame">
+      <!-- 顶部极简导航 -->
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-seal" aria-hidden="true">笺</span>
+          <div class="brand-text">
+            <h1>期末评语卡</h1>
+            <span class="brand-sub" id="library-total-badge">加载评语库…</span>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button type="button" class="btn-write" id="btn-new-custom">
+            <svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <path d="M10 4v12M4 10h12"/>
+            </svg>
+            <span>自己写</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- 主可滚动工作区 -->
+      <main class="main-body" id="main-scroll">
+        <!-- 沉浸式实时卡片舞台 -->
+        <section class="hero-stage" id="hero-stage" aria-label="实时卡片预览与整批设置">
+          <!-- 折叠迷你条（专注挑词态） -->
+          <div class="stage-mini" id="stage-mini" hidden>
+            <button type="button" class="mini-thumb-btn" id="btn-mini-expand" aria-label="展开卡片预览">
+              <canvas id="mini-canvas" width="200" height="120" aria-hidden="true"></canvas>
+            </button>
+            <div class="mini-info" id="mini-info-trigger">
+              <strong id="mini-theme-name">新春萌羊</strong>
+              <span id="mini-common-text">2027 · 未填学校班级 · 无落款</span>
+            </div>
+            <button type="button" class="mini-toggle" id="btn-expand-stage">
+              <span>展开预览</span>
+              <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6l4 4 4-4"/></svg>
+            </button>
+          </div>
+
+          <!-- 展开大舞台 -->
+          <div class="stage-full" id="stage-full">
+            <div class="stage-canvas-wrap">
+              <div class="card-desk" id="stage-card-desk">
+                <canvas id="stage-canvas" width="800" height="480" role="img" aria-label="当前卡片实时预览"></canvas>
+              </div>
+              <div class="stage-controls">
+                <div class="stage-nav" id="stage-nav">
+                  <button type="button" class="icon-pill" id="btn-stage-prev" aria-label="上一张已选卡" hidden>‹</button>
+                  <span class="stage-counter" id="stage-counter">示例 · 新春萌羊</span>
+                  <button type="button" class="icon-pill" id="btn-stage-next" aria-label="下一张已选卡" hidden>›</button>
+                </div>
+                <div class="stage-quick-ops">
+                  <button type="button" class="ghost-chip" id="btn-stage-zoom" aria-label="放大查看">放大</button>
+                  <button type="button" class="ghost-chip is-accent" id="btn-stage-edit" aria-label="精修当前卡片" hidden>改这张</button>
+                  <button type="button" class="ghost-chip" id="btn-collapse-stage" aria-label="收起预览以腾出选词空间">收起 ▴</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- 首页一键横滑模板带 -->
+            <div class="template-section">
+              <div class="template-rail" id="home-template-rail" role="group" aria-label="首页模板"></div>
+              <div class="override-hint" id="override-hint" hidden>
+                <span id="override-hint-text"></span>
+                <button type="button" class="link-inline" id="btn-unify-theme">全部统一</button>
+              </div>
+            </div>
+
+            <!-- 共用印记原位展开条（学校·班级·学年·落款） -->
+            <div class="common-panel" id="common-panel">
+              <button type="button" class="common-summary" id="btn-toggle-common" aria-expanded="false" aria-controls="common-form-body">
+                <span class="common-dot" id="common-status-dot" aria-hidden="true"></span>
+                <span class="common-summary-label">整批共用</span>
+                <span class="common-summary-value" id="common-summary-value">2027 · 学校/班级/落款未填</span>
+                <span class="common-summary-action" id="common-summary-action">填写 ▾</span>
+              </button>
+
+              <div class="common-form-body" id="common-form-body" hidden>
+                <div class="common-grid">
+                  <label class="mini-field">
+                    <span>老师落款</span>
+                    <input type="text" id="common-signature" name="signature" maxlength="20" placeholder="选填，如 陈老师" autocomplete="off">
+                  </label>
+                  <label class="mini-field">
+                    <span>学年</span>
+                    <input type="text" id="common-year" name="year" maxlength="16" placeholder="选填，如 2027" autocomplete="off">
+                  </label>
+                  <label class="mini-field">
+                    <span>学校</span>
+                    <input type="text" id="common-school" name="school" maxlength="20" placeholder="选填，如 青禾小学" autocomplete="off">
+                  </label>
+                  <label class="mini-field">
+                    <span>班级</span>
+                    <input type="text" id="common-className" name="className" maxlength="16" placeholder="选填，如 三年级二班" autocomplete="off">
+                  </label>
+                </div>
+                <div class="sig-presets" aria-label="常用落款快捷填入">
+                  <span class="preset-label">常用落款：</span>
+                  <button type="button" class="preset-pill" data-sig="期待你进步的老师">期待你进步的老师</button>
+                  <button type="button" class="preset-pill" data-sig="一直为你加油的老师">一直为你加油的老师</button>
+                  <button type="button" class="preset-pill" data-sig="爱你的老师">爱你的老师</button>
+                  <button type="button" class="preset-pill is-clear" data-sig="">留空</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 吸顶搜索与零跳转原地筛选 -->
+        <section class="filter-sticky" id="filter-sticky" aria-label="搜索与筛选评语">
+          <div class="search-row">
+            <div class="search-box">
+              <svg class="search-icon" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                <circle cx="9" cy="9" r="6"/><path d="M13.5 13.5L17 17"/>
+              </svg>
+              <input type="search" id="search-input" placeholder="搜关键词，如 主动发言、画画、粗心" autocomplete="off" aria-label="搜索评语">
+              <button type="button" class="search-clear" id="btn-clear-search" aria-label="清除搜索" hidden>×</button>
+            </div>
+            <span class="match-pill" id="match-count-pill">0 条</span>
+          </div>
+
+          <!-- 一级横滑筛：年级速选 + 表现/分类 -->
+          <div class="filter-row-main">
+            <button type="button" class="grade-trigger" id="btn-grade-picker" aria-expanded="false" aria-controls="grade-popover">
+              <span id="grade-trigger-label">全部年级</span>
+              <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6l4 4 4-4"/></svg>
+            </button>
+            <div class="chip-rail" id="perf-chip-rail" role="group" aria-label="按学生表现或类别筛选"></div>
+          </div>
+
+          <!-- 原地九宫格年级浮层 -->
+          <div class="grade-popover" id="grade-popover" hidden>
+            <div class="grade-popover-head">
+              <span>选择适用年级</span>
+              <button type="button" class="link-inline" id="btn-grade-clear">不限年级</button>
+            </div>
+            <div class="grade-grid" id="grade-grid"></div>
+          </div>
+
+          <!-- 二级学科特点快筛 -->
+          <div class="filter-row-sub" id="trait-row">
+            <div class="chip-rail is-compact" id="trait-chip-rail" role="group" aria-label="按特点或学科筛选"></div>
+            <button type="button" class="filter-reset-btn" id="btn-reset-filters" hidden>重置</button>
+          </div>
+        </section>
+
+        <!-- 评语卡片流 -->
+        <section class="library-list" id="library-list" aria-label="评语库列表"></section>
+      </main>
+
+      <!-- 底部悬浮操作坞 -->
+      <footer class="bottom-dock" id="bottom-dock">
+        <button type="button" class="dock-clear" id="btn-dock-clear" aria-label="清空已选卡片" disabled>
+          <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 6h12M8 6V4.5A1.5 1.5 0 0 1 9.5 3h1A1.5 1.5 0 0 1 12 4.5V6m-6 0l.7 9.6A1.5 1.5 0 0 0 8.2 17h3.6a1.5 1.5 0 0 0 1.5-1.4L14 6"/>
+          </svg>
+          <span>清空</span>
+        </button>
+
+        <button type="button" class="dock-bag" id="btn-dock-bag" disabled>
+          <span class="bag-label">已选卡包</span>
+          <span class="bag-count" id="dock-bag-count">0</span>
+        </button>
+
+        <button type="button" class="dock-export" id="btn-dock-export" disabled>
+          <span id="dock-export-text">先选评语再导出</span>
+        </button>
+      </footer>
+
+      <!-- 浮动 Toast / 撤销条 -->
+      <div class="toast-bar" id="toast-bar" role="status" aria-live="polite" hidden>
+        <span id="toast-text"></span>
+        <button type="button" class="toast-undo" id="btn-toast-undo" hidden>撤销清空</button>
+      </div>
+
+      <!-- ============ 抽屉 1：单张实时精修 / 自己写 ============ -->
+      <div class="sheet-overlay" id="editor-overlay" hidden>
+        <section class="sheet is-tall" role="dialog" aria-modal="true" aria-labelledby="editor-heading">
+          <header class="sheet-header">
+            <button type="button" class="sheet-close" data-close="editor" aria-label="返回">‹</button>
+            <h2 id="editor-heading">精修这张卡</h2>
+            <div class="sheet-header-right" id="editor-pager" hidden>
+              <button type="button" class="pager-btn" id="btn-editor-prev" aria-label="上一张">‹</button>
+              <span class="pager-num" id="editor-pager-num">1/1</span>
+              <button type="button" class="pager-btn" id="btn-editor-next" aria-label="下一张">›</button>
+            </div>
+          </header>
+
+          <!-- 顶部固定高清实时预览 -->
+          <div class="editor-live-stage">
+            <div class="editor-canvas-frame">
+              <canvas id="editor-canvas" width="800" height="480" role="img" aria-label="单张卡片实时预览"></canvas>
+            </div>
+            <div class="editor-fit-bar">
+              <span class="fit-status" id="editor-fit-status">排版舒适</span>
+              <span class="editor-scope-tip">学校、班级、学年与落款自动沿用首页设置</span>
+            </div>
+            <div class="template-rail is-editor" id="editor-template-rail" role="group" aria-label="这张卡的模板"></div>
+          </div>
+
+          <!-- 精简纯单张表单（绝不混入学校/班级/落款） -->
+          <div class="sheet-body">
+            <form id="editor-form" class="editor-form">
+              <div class="form-row-two">
+                <label class="field-box">
+                  <span class="field-label">学生姓名 <em>选填</em></span>
+                  <input type="text" id="edit-name" name="name" maxlength="16" placeholder="留空自动变为“你”" autocomplete="off">
+                </label>
+                <label class="field-box">
+                  <span class="field-label">卡片标题 <em>4字进田字格</em></span>
+                  <input type="text" id="edit-title" name="title" maxlength="14" placeholder="如 刻苦奋进" autocomplete="off">
+                </label>
+              </div>
+
+              <!-- 四字佳词一键快选 -->
+              <div class="word-presets" id="title-presets" aria-label="四字佳词快选"></div>
+
+              <label class="field-box">
+                <div class="field-label-row">
+                  <span class="field-label">评语正文</span>
+                  <div class="body-tools">
+                    <button type="button" class="link-inline" id="btn-restore-body" hidden>恢复原评语</button>
+                    <span class="char-counter" id="edit-char-count">0 字</span>
+                  </div>
+                </div>
+                <textarea id="edit-body" name="body" rows="5" maxlength="320" placeholder="输入或粘贴你的专属评语…"></textarea>
+              </label>
+            </form>
+          </div>
+
+          <footer class="sheet-footer">
+            <button type="button" class="btn-secondary" data-close="editor">取消</button>
+            <button type="button" class="btn-primary grow" id="btn-save-editor">保存这张卡</button>
+          </footer>
+        </section>
+      </div>
+
+      <!-- ============ 抽屉 2：已选卡包 & 批量填姓名 ============ -->
+      <div class="sheet-overlay" id="bag-overlay" hidden>
+        <section class="sheet is-tall" role="dialog" aria-modal="true" aria-labelledby="bag-heading">
+          <header class="sheet-header">
+            <button type="button" class="sheet-close" data-close="bag" aria-label="返回">‹</button>
+            <h2 id="bag-heading">已选卡包 (0)</h2>
+            <div class="sheet-header-right">
+              <button type="button" class="pill-action" id="btn-toggle-batch-names">批量填姓名</button>
+            </div>
+          </header>
+
+          <!-- 可折叠的批量粘贴学生名单工具 -->
+          <div class="batch-names-panel" id="batch-names-panel" hidden>
+            <div class="batch-names-head">
+              <strong>一键配对全班姓名</strong>
+              <span class="batch-names-tip">每行一个姓名，或用逗号、顿号、空格隔开</span>
+            </div>
+            <textarea id="batch-names-input" rows="3" placeholder="例如：&#10;林小满、周子轩、陈思语、王一帆"></textarea>
+            <div class="batch-names-foot">
+              <span class="batch-preview-count" id="batch-preview-count">粘贴名单后按顺序填入卡片</span>
+              <div class="batch-names-btns">
+                <button type="button" class="link-inline is-danger" id="btn-clear-all-names">清空所有姓名</button>
+                <button type="button" class="btn-small-primary" id="btn-apply-batch-names" disabled>按序填入</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="sheet-body bag-body" id="bag-list"></div>
+
+          <footer class="sheet-footer">
+            <button type="button" class="btn-ghost-danger" id="btn-bag-clear">清空</button>
+            <button type="button" class="btn-secondary" data-close="bag">继续挑</button>
+            <button type="button" class="btn-primary grow" id="btn-bag-export">导出图片</button>
+          </footer>
+        </section>
+      </div>
+
+      <!-- ============ 抽屉 3：高清导出中心（单张 + A4拼版） ============ -->
+      <div class="sheet-overlay" id="export-overlay" hidden>
+        <section class="sheet is-tall" role="dialog" aria-modal="true" aria-labelledby="export-heading">
+          <header class="sheet-header">
+            <button type="button" class="sheet-close" data-close="export" aria-label="返回制作">‹</button>
+            <h2 id="export-heading">导出成品图</h2>
+            <div class="sheet-header-right"></div>
+          </header>
+
+          <!-- 双模式切换：单张高清图 / A4 拼版打印 -->
+          <div class="export-tabs" role="tablist" aria-label="导出模式">
+            <button type="button" class="export-tab is-active" role="tab" aria-selected="true" data-export-tab="single">
+              单张高清图 <small>10×6cm</small>
+            </button>
+            <button type="button" class="export-tab" role="tab" aria-selected="false" data-export-tab="a4">
+              A4 拼版打印 <small>裁切彩打</small>
+            </button>
+          </div>
+
+          <!-- A4 打印参数条 -->
+          <div class="a4-controls" id="a4-controls" hidden>
+            <div class="a4-density" role="group" aria-label="每页排布数量">
+              <button type="button" class="a4-opt is-on" data-a4-per="6">每页 6 张（舒展）</button>
+              <button type="button" class="a4-opt" data-a4-per="8">每页 8 张（省纸）</button>
+            </div>
+            <label class="a4-check">
+              <input type="checkbox" id="a4-crop-marks" checked>
+              <span>裁切虚线</span>
+            </label>
+          </div>
+
+          <div class="sheet-body export-body" id="export-body"></div>
+
+          <footer class="sheet-footer" id="export-footer"></footer>
+        </section>
+      </div>
+
+      <!-- ============ 全屏高清看图灯箱 ============ -->
+      <div class="lightbox-overlay" id="lightbox-overlay" hidden>
+        <div class="lightbox-bar">
+          <span class="lightbox-title" id="lightbox-title">高清预览</span>
+          <button type="button" class="lightbox-close" id="btn-close-lightbox" aria-label="关闭放大预览">×</button>
+        </div>
+        <div class="lightbox-stage">
+          <canvas id="lightbox-canvas" width="1181" height="709" role="img" aria-label="高清大图预览"></canvas>
+        </div>
+        <div class="lightbox-foot">
+          <div class="lightbox-nav" id="lightbox-nav">
+            <button type="button" class="lightbox-btn" id="btn-lb-prev">‹ 上一张</button>
+            <span id="lightbox-counter">1 / 1</span>
+            <button type="button" class="lightbox-btn" id="btn-lb-next">下一张 ›</button>
+          </div>
+          <div class="lightbox-ops">
+            <button type="button" class="lightbox-btn" id="btn-lb-edit">精修这张</button>
+            <button type="button" class="lightbox-btn is-primary" id="btn-lb-download">下载高清 PNG</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="./comments.js"></script>
+  <script src="./cards.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
